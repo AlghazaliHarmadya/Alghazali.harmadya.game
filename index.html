@@ -1,0 +1,82 @@
+import pygame
+import sys
+
+# Inisialisasi Pygame
+pygame.init()
+
+# Ukuran layar
+lebar_layar = 800
+tinggi_layar = 600
+layar = pygame.display.set_mode((lebar_layar, tinggi_layar))
+
+# Warna
+putih = (255, 255, 255)
+hitam = (0, 0, 0)
+
+# Bola
+bola_x = lebar_layar // 2
+bola_y = tinggi_layar // 2
+bola_radius = 20
+bola_kecepatan_x = 5
+bola_kecepatan_y = 5
+
+# Pemukul
+pemukul_lebar = 100
+pemukul_tinggi = 20
+pemukul_x = (lebar_layar - pemukul_lebar) // 2
+pemukul_y = tinggi_layar - pemukul_tinggi - 20
+pemukul_kecepatan = 8
+
+# Skor
+skor = 0
+
+# Font
+font = pygame.font.Font(None, 36)
+
+# Loop utama
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    # Gerakkan pemukul
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT] and pemukul_x > 0:
+        pemukul_x -= pemukul_kecepatan
+    if keys[pygame.K_RIGHT] and pemukul_x < lebar_layar - pemukul_lebar:
+        pemukul_x += pemukul_kecepatan
+
+    # Gerakkan bola
+    bola_x += bola_kecepatan_x
+    bola_y += bola_kecepatan_y
+
+    # Bounce bola di dinding
+    if bola_x - bola_radius < 0 or bola_x + bola_radius > lebar_layar:
+        bola_kecepatan_x *= -1
+    if bola_y - bola_radius < 0:
+        bola_kecepatan_y *= -1
+
+    # Bola mengenai pemukul
+    if (bola_y + bola_radius > pemukul_y and
+        bola_x > pemukul_x and
+        bola_x < pemukul_x + pemukul_lebar):
+        bola_kecepatan_y *= -1
+        skor += 1
+
+    # Bola keluar layar
+    if bola_y > tinggi_layar:
+        bola_x = lebar_layar // 2
+        bola_y = tinggi_layar // 2
+        skor = 0
+
+    # Gambar layar
+    layar.fill(hitam)
+    pygame.draw.rect(layar, putih, (pemukul_x, pemukul_y, pemukul_lebar, pemukul_tinggi))
+    pygame.draw.circle(layar, putih, (bola_x, bola_y), bola_radius)
+    teks_skor = font.render(f"Skor: {skor}", True, putih)
+    layar.blit(teks_skor, (10, 10))
+
+    # Update layar
+    pygame.display.flip()
+    pygame.time.Clock().tick(60)
